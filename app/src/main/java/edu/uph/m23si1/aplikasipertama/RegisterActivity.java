@@ -24,6 +24,8 @@ import java.util.List;
 
 import edu.uph.m23si1.aplikasipertama.api.ApiResponse;
 import edu.uph.m23si1.aplikasipertama.api.ApiService;
+import edu.uph.m23si1.aplikasipertama.api.KotaResponse;
+import edu.uph.m23si1.aplikasipertama.model.Kota;
 import edu.uph.m23si1.aplikasipertama.model.Krs;
 import edu.uph.m23si1.aplikasipertama.model.KrsDetail;
 import edu.uph.m23si1.aplikasipertama.model.Mahasiswa;
@@ -42,13 +44,18 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class RegisterActivity extends AppCompatActivity {
     Button btnRegister;
     EditText edtName;
-    Spinner sprProvinsi;
+    Spinner sprProvinsi, sprKota;
     SharedPreferences sharedPref;
     SharedPreferences.Editor editor;
 
     List<Provinsi> provinsiList = new ArrayList<>();
     ArrayAdapter<String> adapter;
     List<String> namaProvinsi = new ArrayList<>();
+
+    List<Kota> kotaList = new ArrayList<>();
+    ArrayAdapter<String> Kotaadapter;
+    List<String> namaKota = new ArrayList<>();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -70,10 +77,17 @@ public class RegisterActivity extends AppCompatActivity {
         Realm.setDefaultConfiguration(config);
         //initData();
 
+        // init spinner provinsi
         sprProvinsi= findViewById(R.id.sprProvinsi);
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,namaProvinsi);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_item);
         sprProvinsi.setAdapter(adapter);
+
+        // init spinner kota
+        sprKota = findViewById(R.id.sprKota);
+        Kotaadapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, namaKota);
+        Kotaadapter.setDropDownViewResource(android.R.layout.simple_spinner_item);
+        sprKota.setAdapter(Kotaadapter);
 
         //setup retrofit
         Retrofit retrofit = new Retrofit.Builder()
@@ -83,7 +97,7 @@ public class RegisterActivity extends AppCompatActivity {
 
         ApiService apiService = retrofit.create(ApiService.class);
 
-        //panggil API
+        //panggil API provinsi
         apiService.getProvinces().enqueue(new Callback<ApiResponse>() {
             @Override
             public void onResponse(Call<ApiResponse> call, Response<ApiResponse> response) {
@@ -103,6 +117,25 @@ public class RegisterActivity extends AppCompatActivity {
                             Toast.makeText(RegisterActivity.this,
                                     "Kode : "+ selected.getCode()+ " Nama Provinsi : "+ selected.getName(),
                                     Toast.LENGTH_LONG).show();
+                            // panggil API kota berdasarkan provinsi
+                            apiService.getKota(selected.getCode()).enqueue(new Callback<KotaResponse>() {
+                                @Override
+                                public void onResponse(Call<KotaResponse> call, Response<KotaResponse> response) {
+                                    if (response.isSuccessful() && response.body() != null) {
+                                        kotaList = response.body().getData();
+                                        namaKota.clear();
+                                        for (Kota k : kotaList) {
+                                            namaKota.add(k.getName());
+                                        }
+                                        Kotaadapter.notifyDataSetChanged();
+                                    }
+                                }
+
+                                @Override
+                                public void onFailure(Call<KotaResponse> call, Throwable t) {
+                                    Toast.makeText(RegisterActivity.this, "Gagal Kota: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                                }
+                            });
                         }
 
                         @Override

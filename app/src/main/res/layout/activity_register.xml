@@ -30,6 +30,10 @@
             android:id="@+id/sprProvinsi"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
+        <Spinner
+            android:id="@+id/sprKota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
         <EditText
             android:id="@+id/edtEmail"
             android:layout_width="match_parent"
